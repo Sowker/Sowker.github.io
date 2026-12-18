@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<style>
+text{font-family:Consolas, 'Courier New', monospace;fill:#375534}
+
+.race{animation:race 1.2s linear infinite}
+@keyframes race{to{stroke-dashoffset:-24}}
+.flag{animation:flag 1.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 50%}
+@keyframes flag{to{transform:skewY(-6deg)}}
+.b1,.b2{transform-box:fill-box;transform-origin:50% 100%;animation:grow 1.2s .3s cubic-bezier(.2,.7,.2,1) both}
+.b2{animation-delay:.5s}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+
+<path d="M30 182 C 120 182, 120 120, 200 120 S 280 70, 300 50" stroke="#9fb096" stroke-width="10" opacity=".55"/>
+<path class="race" d="M30 182 C 120 182, 120 120, 200 120 S 280 70, 300 50" stroke="#e0a91b" stroke-width="4" stroke-dasharray="14 10"/>
+<path d="M56 50 V 176" stroke="#375534" stroke-width="5"/>
+<g class="flag"><rect x="60" y="52" width="14" height="14" fill="#375534"/><rect x="74" y="52" width="14" height="14" fill="#fbfdf6"/><rect x="88" y="52" width="14" height="14" fill="#375534"/><rect x="102" y="52" width="14" height="14" fill="#fbfdf6"/><rect x="116" y="52" width="14" height="14" fill="#375534"/><rect x="60" y="66" width="14" height="14" fill="#fbfdf6"/><rect x="74" y="66" width="14" height="14" fill="#375534"/><rect x="88" y="66" width="14" height="14" fill="#fbfdf6"/><rect x="102" y="66" width="14" height="14" fill="#375534"/><rect x="116" y="66" width="14" height="14" fill="#fbfdf6"/><rect x="60" y="80" width="14" height="14" fill="#375534"/><rect x="74" y="80" width="14" height="14" fill="#fbfdf6"/><rect x="88" y="80" width="14" height="14" fill="#375534"/><rect x="102" y="80" width="14" height="14" fill="#fbfdf6"/><rect x="116" y="80" width="14" height="14" fill="#375534"/><rect x="60" y="94" width="14" height="14" fill="#fbfdf6"/><rect x="74" y="94" width="14" height="14" fill="#375534"/><rect x="88" y="94" width="14" height="14" fill="#fbfdf6"/><rect x="102" y="94" width="14" height="14" fill="#375534"/><rect x="116" y="94" width="14" height="14" fill="#fbfdf6"/><rect x="60" y="52" width="70" height="56" stroke="#375534" stroke-width="3"/></g>
+<g transform="translate(330 52)">
+  <path d="M0 128 H120" stroke="#375534" stroke-width="3"/>
+  <rect class="b1" x="14" y="34" width="38" height="94" rx="4" fill="#FFD95E" stroke="#375534" stroke-width="3"/>
+  <rect class="b2" x="68" y="44" width="38" height="84" rx="4" fill="#fbfdf6" stroke="#375534" stroke-width="3"/>
+  <text x="12" y="24" font-size="15" font-weight="700">72%</text>
+  <text x="66" y="34" font-size="13">68%</text>
+  <text x="14" y="146" font-size="10">LogReg</text><text x="74" y="146" font-size="10">KNN</text>
+</g>
+</svg>

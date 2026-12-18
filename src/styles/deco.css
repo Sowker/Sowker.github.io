@@ -1,0 +1,49 @@
+/* ───────── Décors de fond : formes vertes et jaunes derrière les sections ─────────
+   Formes et positions : DECOR dans src/effects/deco.js. Ici : le calque et l'animation. */
+
+.has-deco {
+  position: relative;
+  isolation: isolate; /* le calque (z-index -1) passe devant le fond de la section, derrière son contenu */
+}
+
+.deco-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip; /* les formes qui dépassent sont coupées au bord de la section */
+  pointer-events: none;
+}
+
+.deco {
+  position: absolute;
+  display: block;
+  rotate: var(--rot, 0deg);
+}
+
+.deco svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Les grandes taches flottent très lentement */
+.deco--float { animation: deco-float 16s ease-in-out infinite alternate; }
+
+@keyframes deco-float {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(1.5rem, -1.2rem) scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deco--float { animation: none; }
+}
+
+/* Forme qui remplit toute la section (ex. le routage de circuit imprimé), fondue en haut sous le titre */
+.deco--cover {
+  inset: 0;
+  -webkit-mask-image: linear-gradient(transparent, #000 18rem);
+  mask-image: linear-gradient(transparent, #000 18rem);
+}
+
+.deco--cover svg { height: 100%; }

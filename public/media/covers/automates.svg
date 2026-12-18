@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<style>
+text{font-family:Consolas, 'Courier New', monospace;fill:#375534}
+
+.tok{offset-path:path("M100 120 L128 102 Q170 66 212 102 L240 120 L268 102 Q310 66 352 102 L380 120");animation:run 4s ease-in-out infinite}
+@keyframes run{0%,8%{offset-distance:0%}45%,52%{offset-distance:50%}90%,100%{offset-distance:100%}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+
+<path d="M30 120 H62" stroke="#375534" stroke-width="4"/><path d="M54 112 l9 8 -9 8" stroke="#375534" stroke-width="4"/>
+<circle cx="100" cy="120" r="34" fill="#fbfdf6" stroke="#375534" stroke-width="4"/><text x="88" y="126" font-size="17" font-weight="700">q0</text>
+<circle cx="240" cy="120" r="34" fill="#fbfdf6" stroke="#375534" stroke-width="4"/><text x="228" y="126" font-size="17" font-weight="700">q1</text>
+<circle cx="380" cy="120" r="34" fill="#FFD95E" stroke="#375534" stroke-width="4"/><circle cx="380" cy="120" r="26" stroke="#375534" stroke-width="3"/><text x="368" y="126" font-size="17" font-weight="700">q2</text>
+<path id="t1" d="M128 102 Q170 66 212 102" stroke="#375534" stroke-width="3.5"/><text x="163" y="76" font-size="14">a</text>
+<path id="t2" d="M268 102 Q310 66 352 102" stroke="#375534" stroke-width="3.5"/><text x="303" y="76" font-size="14">b</text>
+<path d="M212 140 Q170 176 128 140" stroke="#9fb096" stroke-width="3.5"/><text x="163" y="182" font-size="14" style="fill:#6f9a5f">b</text>
+<path d="M366 89 Q380 40 394 89" stroke="#9fb096" stroke-width="3.5"/><text x="375" y="50" font-size="14" style="fill:#6f9a5f">a</text>
+<circle class="tok" r="8" fill="#e0a91b" stroke="#375534" stroke-width="3"/>
+</svg>

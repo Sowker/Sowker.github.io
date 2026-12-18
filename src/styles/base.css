@@ -1,0 +1,141 @@
+:root {
+  /* Thème clair : papier crème, encre presque noire */
+  --bg: #F8FCF2;          /* crème */
+  --bg-soft: #F8FCF2;
+  --line: #e1f2db;
+  --text: #375534;        /* encre */
+  --text-muted: #16110e;
+  --accent: #FFD95E;      /* rouge-orangé, assombri pour rester lisible sur fond clair */
+  --shadow: color-mix(in srgb, var(--text) 22%, transparent);
+  /* Accent foncé : pour les TEXTES et contours en couleur d'accent (sur-titres, liens, dates…).
+     Un accent clair (ex. jaune) est illisible en petit sur fond clair : garde ici une version
+     foncée de la même teinte. L'accent vif (--accent) reste pour les fonds, barres et pastilles. */
+  --accent-ink: #8a6400;
+  --on-accent: var(--text);       /* texte posé sur un fond --accent (boutons) */
+  --deep: #0F2A1D;                /* vert profond : fond des sections Stage, Mes créations et Contact */
+  --stage-bg: #1E5631;            /* vert olive : sert à mélanger --more-green (Autres projets) */
+  --on-deep: #F3F8EE;             /* texte posé sur le vert profond */
+
+  /* Couleurs des titres (change-les ici, tout le site suit) */
+  --title: var(--text);           /* titres : « Parcours », « Autres projets », The Keepers, noms des projets… */
+  --title-mark: var(--accent);    /* rectangle derrière les titres (Parcours, Autres projets…) */
+  --hero-first: var(--text);      /* « REMI » en grand dans l'accueil */
+  --hero-last: var(--accent);     /* « Pyt » en écriture manuscrite */
+
+  /* Verre « simulé » : même rendu qu'un vrai flou sur fond uni, sans coût de calcul */
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.3));
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 color-mix(in srgb, var(--text) 6%, transparent),
+    0 6px 18px color-mix(in srgb, var(--text) 10%, transparent);
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --pad: clamp(1rem, 3vw, 3rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Grain sur toute la page : image fixe (ni animation ni mélange, pour rester léger) */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.07;
+  contain: strict;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3rem, 8vw, 7rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--title);
+}
+
+/* ───────── Boutons « pilule » en verre (contact, CV…) ───────── */
+.pill-link {
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text);
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+a.pill-link:hover,
+a.pill-link:focus-visible {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+  outline: none;
+}
+
+.pill-link--accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* Lien pas encore renseigné : contour pointillé */
+.pill-link.is-placeholder {
+  background: transparent;
+  border: 1px dashed var(--text-muted);
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: help;
+}
+
+/* Petit sur-titre en capitales (couleur d'accent, version lisible) */
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+/* Rectangle jaune derrière le texte des titres (remplace les parenthèses).
+   Bande sur le bas des lettres, un peu plus large que le mot ; suit les retours à la ligne. */
+.title-mark {
+  padding: 0 0.14em;
+  margin: 0 -0.14em;
+  /* --mark-y : hauteur de la bande (0 % = en haut, 100 % = en bas) ; --mark-h : son épaisseur */
+  background: linear-gradient(var(--title-mark), var(--title-mark)) 0 var(--mark-y, 78%) / 100% var(--mark-h, 0.42em) no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

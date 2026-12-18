@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<style>
+text{font-family:Consolas, 'Courier New', monospace;fill:#375534}
+
+.card{animation:tap 3.2s ease-in-out infinite}
+@keyframes tap{0%,100%{transform:translateY(-14px)}35%,65%{transform:translateY(8px)}}
+.w1,.w2{animation:wave 3.2s ease-in-out infinite;opacity:0}
+.w2{animation-delay:.15s}
+@keyframes wave{0%,30%{opacity:0}45%,65%{opacity:1}80%,100%{opacity:0}}
+.flow{animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-11}}
+.msg{animation:pop 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes pop{0%,40%{opacity:0;transform:scale(.85)}52%,96%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.led{animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+
+<g transform="translate(36 58)">
+  <rect x="0" y="40" width="96" height="72" rx="12" fill="#fbfdf6" stroke="#375534" stroke-width="4"/>
+  <rect x="14" y="56" width="30" height="22" rx="4" stroke="#375534" stroke-width="3"/>
+  <text x="14" y="102" font-size="12" font-weight="700">ESP32</text>
+  <circle cx="78" cy="62" r="5" fill="#e0a91b" class="led"/>
+  <path class="w1" d="M30 28 a26 26 0 0 1 36 0" stroke="#e0a91b" stroke-width="4"/>
+  <path class="w2" d="M20 16 a40 40 0 0 1 56 0" stroke="#9fb096" stroke-width="4"/>
+  <g class="card"><rect x="22" y="-26" width="52" height="34" rx="6" fill="#FFD95E" stroke="#375534" stroke-width="3.5"/>
+  <rect x="30" y="-18" width="12" height="10" rx="2" fill="#375534"/></g>
+</g>
+<path class="flow" d="M140 130 H200" stroke="#375534" stroke-width="3" stroke-dasharray="2 9"/>
+<g transform="translate(206 84)">
+  <rect width="78" height="92" rx="10" fill="#fbfdf6" stroke="#375534" stroke-width="4"/>
+  <rect x="12" y="14" width="54" height="14" rx="3" stroke="#375534" stroke-width="3"/>
+  <rect x="12" y="36" width="54" height="14" rx="3" stroke="#375534" stroke-width="3"/>
+  <circle cx="56" cy="21" r="3" fill="#6f9a5f"/><circle cx="56" cy="43" r="3" fill="#e0a91b" class="led"/>
+  <text x="12" y="76" font-size="12" font-weight="700">Flask</text>
+</g>
+<path class="flow" d="M290 130 H340" stroke="#375534" stroke-width="3" stroke-dasharray="2 9"/>
+<g transform="translate(346 70)">
+  <rect width="110" height="104" rx="14" fill="#fbfdf6" stroke="#375534" stroke-width="4"/>
+  <rect x="12" y="16" width="62" height="10" rx="5" fill="#9fb096"/>
+  <rect x="12" y="34" width="44" height="10" rx="5" fill="#9fb096"/>
+  <g class="msg"><rect x="12" y="56" width="86" height="34" rx="10" fill="#FFD95E" stroke="#375534" stroke-width="3"/>
+  <path d="M24 73 l7 7 13-14" stroke="#375534" stroke-width="4"/>
+  <text x="52" y="79" font-size="12" font-weight="700">présent</text></g>
+</g>
+</svg>

@@ -1,0 +1,317 @@
+/* ───────── Section « Stage » : texte fixe | borne 3D | points au scroll ───────── */
+.experience {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: clamp(4.75rem, 11vh, 6rem) var(--pad) clamp(2rem, 6vh, 4rem); /* place pour le menu fixe */
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+  /* Section sur fond vert profond : les couleurs du thème sont inversées ici
+     (les titres et textes passent en clair, l'accent vif redevient lisible) */
+  position: relative; /* repère du trait point ↔ pièce */
+  z-index: 2; /* l'ombre ci-dessous passe au-dessus de la section Projets */
+  /* Ombre sous le panneau vert, sur le haut de Projets. Intensité : le % ; taille : 2e et 3e valeurs */
+  box-shadow: 0 1.4rem 2.6rem -0.8rem color-mix(in srgb, var(--deep) 55%, transparent);
+  background: var(--deep);
+  --text: var(--on-deep);
+  --text-muted: color-mix(in srgb, var(--on-deep) 72%, var(--deep));
+  --line: color-mix(in srgb, var(--on-deep) 16%, transparent);
+  --title: var(--on-deep);
+  --accent-ink: var(--accent);
+  color: var(--text);
+}
+
+.xp-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 3.5rem);
+}
+
+/* ── Gauche : les grandes lignes ── */
+.xp-intro .eyebrow { margin-bottom: 0.9rem; }
+
+.xp-company {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.8rem, 5.2vw, 5.2rem);
+  line-height: 0.95;
+  color: var(--title);
+}
+
+.xp-role {
+  margin-top: 0.6rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.05rem, 1.5vw, 1.4rem);
+  line-height: 1.2;
+  color: var(--text-muted);
+}
+
+.xp-summary {
+  margin-top: clamp(1rem, 2.5vh, 1.6rem);
+  max-width: 42ch;
+  font-size: 0.92rem;
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+.xp-facts {
+  margin-top: clamp(1rem, 2.5vh, 1.6rem);
+  display: grid;
+  gap: 0.45rem;
+  max-width: 42ch;
+}
+
+.xp-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+
+.xp-facts dt {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ── Centre : la borne ── */
+.xp-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.xp-stage {
+  position: relative; /* repère du canvas 3D */
+  width: 100%;
+  height: min(56vh, 36rem);
+  contain: layout style paint;
+}
+
+/* Borne Collector : déjà rendue pendant le chargement, pas de fondu à l'arrivée */
+.xp-stage .panel-model-canvas {
+  transition: none;
+}
+
+.xp-figure figcaption {
+  margin-top: 0.4rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+/* Borne qu'on fait tourner au glisser (model-viewer.js → rotatable) */
+.xp-stage.is-rotatable { cursor: grab; user-select: none; }
+.xp-stage.is-dragging { cursor: grabbing; }
+
+.xp-hint {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+/* ── Droite : les points, un seul ouvert à la fois ── */
+.xp-points {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 1.25rem;
+}
+
+.xp-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  contain: layout style;
+}
+
+.xp-count {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  writing-mode: vertical-rl;
+}
+
+.xp-current { color: var(--accent-ink); }
+
+.xp-bar {
+  position: relative;
+  flex: 1;
+  width: 2px;
+  background: var(--line);
+}
+
+.xp-bar-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: top;
+}
+
+.xp-list {
+  list-style: none;
+  contain: layout style; /* l'ouverture d'un point ne recalcule pas le reste de la page */
+}
+
+.xp-point {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.xp-point:first-child { border-top: 1px solid var(--line); }
+
+.xp-point-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.2rem, 1.7vw, 1.6rem);
+  line-height: 1.15;
+  color: var(--text-muted);
+  transition: color 0.4s;
+}
+
+.xp-num {
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  transition: color 0.4s;
+}
+
+/* Ouverture en douceur : la ligne de grille passe de 0 à la hauteur du contenu */
+.xp-point-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.4s;
+}
+
+.xp-point-body > div { overflow: hidden; }
+
+.xp-point-body p {
+  padding-top: 0.6rem;
+  font-size: 0.88rem;
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+.xp-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding-top: 0.7rem;
+}
+
+.xp-tags li {
+  padding: 0.22rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.xp-point.is-active .xp-point-title { color: var(--text); }
+.xp-point.is-active .xp-num { color: var(--accent-ink); }
+.xp-point.is-active .xp-point-body { grid-template-rows: 1fr; opacity: 1; }
+
+/* ── Trait entre le point ouvert et sa pièce sur la borne (effects/experience.js) ── */
+.xp-link {
+  position: absolute;
+  z-index: 2; /* au-dessus de la borne 3D : le repère se pose sur la pièce */
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.xp-link.is-on { opacity: 1; }
+
+.xp-link-path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+}
+
+/* À chaque changement de point, le trait se dessine du texte vers la pièce */
+.xp-link.is-drawn .xp-link-path { animation: xp-draw 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+@keyframes xp-draw { to { stroke-dashoffset: 0; } }
+
+.xp-link-start { fill: var(--accent); }
+
+.xp-link-dot {
+  fill: var(--accent);
+  stroke: var(--deep);
+  stroke-width: 2;
+}
+
+.xp-link-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xp-ring 1.6s ease-out infinite;
+}
+
+@keyframes xp-ring {
+  from { transform: scale(0.5); opacity: 1; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+
+.experience.is-static .xp-link { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-link-path { stroke-dashoffset: 0; }
+  .xp-link-ring { animation: none; }
+}
+
+/* Sans épinglage (mobile, animations réduites) : tout est ouvert */
+.experience.is-static { height: auto; }
+.experience.is-static .xp-point-title { color: var(--text); }
+.experience.is-static .xp-num { color: var(--accent-ink); }
+.experience.is-static .xp-point-body { grid-template-rows: 1fr; opacity: 1; }
+.experience.is-static .xp-progress { display: none; }
+.experience.is-static .xp-points { display: block; }
+
+@media (max-width: 800px) {
+  .xp-grid { grid-template-columns: 1fr; }
+  .xp-stage { height: 22rem; }
+}
+
+/* Écrans peu hauts : texte un peu plus serré */
+@media (max-height: 760px) {
+  .xp-summary { font-size: 0.85rem; line-height: 1.5; }
+  .xp-point { padding: 0.65rem 0; }
+}
+
+/* Hors de l'écran (effects/offscreen.js) : contenu masqué, ses calques disparaissent */
+.experience.is-offscreen .xp-grid { visibility: hidden; }

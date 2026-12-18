@@ -1,0 +1,715 @@
+/* ───────── Intro de la section ───────── */
+/* (l'ombre entre Stage et Projets est dans experience.css : .experience box-shadow) */
+.projects {
+  border-top: 1px solid var(--line);
+}
+
+
+.projects-intro {
+  padding: clamp(4rem, 10vw, 9rem) var(--pad) clamp(2rem, 5vw, 4rem);
+}
+
+/* ───────── Scène = un projet, plein écran, épinglée ───────── */
+.scene-stage {
+  position: relative; /* repère du canvas 3D (fusée), qui couvre toute la scène */
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  contain: layout style paint;
+}
+
+/* ───────── Salle 3D ───────── */
+.wrapper-3d {
+  --fold-w: 64vw;
+  --fold-h: 80vh;
+  --spot-x: 70%; /* position horizontale du projecteur : au-dessus de la fusée / du carrousel */
+  --light: 255, 250, 240; /* couleur de la flaque de lumière au sol (blanc chaud) */
+  --beam: 0.9; /* intensité du faisceau au départ du projecteur (0 = invisible) */
+  --beam-spread: 26%; /* demi-largeur du faisceau en bas du mur (plus grand = plus ouvert) */
+  --spot-w: 5.5rem; /* largeur du projecteur = largeur du faisceau à son départ */
+  --beam-length: 68%; /* hauteur du mur où le faisceau a complètement disparu */
+  position: relative;
+  perspective: 20vw;
+  transform-style: preserve-3d;
+}
+
+.fold {
+  position: relative;
+  overflow: hidden;
+  width: var(--fold-w);
+  height: var(--fold-h);
+}
+
+.fold-center {
+  border: 1px solid var(--line);
+  /* Mur éclairé par le spot : plus clair sous la lumière, plus sombre dans les coins
+     (le contraste fait ressortir le faisceau) */
+  background: radial-gradient(ellipse 55% 95% at var(--spot-x) 0%, color-mix(in srgb, var(--bg) 70%, #fff) 0%, color-mix(in srgb, var(--bg) 94%, var(--text)) 45%, color-mix(in srgb, var(--bg) 88%, var(--text)) 100%);
+}
+
+/* ───────── Lumière de musée (dégradés fixes, quasi gratuits à afficher) ───────── */
+/* Faisceau du projecteur : un trapèze blanc aux bords nets, qui part de toute la largeur du
+   projecteur et s'élargit vers le bas, de moins en moins lumineux en s'éloignant. */
+.fold-center::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  clip-path: polygon(
+    calc(var(--spot-x) - var(--spot-w) / 2) 0,
+    calc(var(--spot-x) + var(--spot-w) / 2) 0,
+    calc(var(--spot-x) + var(--beam-spread)) 100%,
+    calc(var(--spot-x) - var(--beam-spread)) 100%
+  );
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, var(--beam)) 0%,
+    rgba(255, 255, 255, calc(var(--beam) * 0.45)) 28%,
+    rgba(255, 255, 255, calc(var(--beam) * 0.12)) 50%,
+    rgba(255, 255, 255, 0) var(--beam-length)
+  );
+}
+
+/* Projecteur fixé en haut du mur */
+.fold-center::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: var(--spot-x);
+  z-index: 6;
+  width: var(--spot-w);
+  height: 8px;
+  translate: -50% 0;
+  border-radius: 0 0 6px 6px;
+  background: var(--text);
+  box-shadow: 0 2px 10px 2px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+
+/* Sol : flaque de lumière au pied du mur, plus sombre en s'éloignant */
+.fold-bottom::after,
+.fold-top::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.fold-bottom::after {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--text) 0%, transparent) 0%, color-mix(in srgb, var(--text) 14%, transparent) 100%);
+}
+
+/* Flaque de lumière du projecteur au pied du mur */
+.fold-bottom::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(ellipse 34% 60% at var(--spot-x) 0%, rgba(var(--light), 0.65), rgba(var(--light), 0) 70%);
+}
+
+/* ───────── Projecteur : éteint pendant le scroll, allumé à l'arrêt sur un projet ─────────
+   (classe `is-lit` posée par gallery-fold.js). On n'anime que l'opacité : quasi gratuit.
+   Extinction rapide, allumage un peu plus lent avec un léger retard, comme une vraie lampe. */
+.fold-center::after,
+.fold-bottom::before {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.scene.is-lit .fold-center::after,
+.scene.is-lit .fold-bottom::before {
+  opacity: 1;
+  transition: opacity 0.5s ease 0.1s;
+}
+
+/* Le projecteur lui-même reste visible ; seul son éclat s'éteint */
+.fold-center::before {
+  transition: box-shadow 0.2s ease;
+}
+
+.scene:not(.is-lit) .fold-center::before {
+  box-shadow: none;
+}
+
+/* Plafond : plus sombre en s'éloignant du mur */
+.fold-top::after {
+  background: linear-gradient(to top, color-mix(in srgb, var(--text) 0%, transparent) 0%, color-mix(in srgb, var(--text) 16%, transparent) 100%);
+}
+
+/* Plafond : au-dessus du mur, replié depuis son bord bas */
+.fold-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  transform-origin: bottom center;
+  transform: rotateX(-123deg);
+}
+
+/* Sol : sous le mur, replié depuis son bord haut */
+.fold-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  transform-origin: top center;
+  transform: rotateX(123deg);
+}
+
+.fold-top,
+.fold-bottom {
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+}
+
+.fold-align {
+  width: 100%;
+  height: 100%;
+}
+
+/* Décalage : le plafond montre ce qui est juste au-dessus du mur, le sol ce qui est juste en dessous */
+.fold-top .fold-align { transform: translateY(100%); }
+.fold-bottom .fold-align { transform: translateY(-100%); }
+
+.fold-content {
+  will-change: transform;
+}
+
+/* Colonne de projets : un panneau = la hauteur du mur */
+.fold-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 3vh;
+}
+
+/* ───────── Panneau projet : texte + carrousel ───────── */
+.panel {
+  flex-shrink: 0;
+  height: var(--fold-h);
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 2.5rem);
+  padding: clamp(1rem, 2.5vw, 2.5rem);
+  contain: layout style;
+}
+
+.panel-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 4.6vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--title);
+}
+
+.panel-title .nowrap { white-space: nowrap; }
+
+.panel-subtitle {
+  font-size: clamp(0.7rem, 0.85vw, 0.85rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.panel-desc {
+  margin-top: 0.8rem;
+  font-weight: 300;
+  font-size: clamp(0.8rem, 0.95vw, 1rem);
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.panel-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+
+.panel-tags li {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  font-size: 0.75rem;
+}
+
+.panel-year {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ───────── Carrousel ───────── */
+.carousel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-height: 0;
+}
+
+.carousel-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.carousel-viewport:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 4px;
+}
+
+/* Pile de tableaux : marge intérieure pour laisser dépasser les tableaux du dessous */
+.carousel-stack {
+  position: absolute;
+  inset: 2.5% 3.5% 4.5%;
+}
+
+.carousel-slide {
+  --shade: 0;
+  position: absolute;
+  inset: 0;
+  background: var(--c);
+  display: flex;
+  align-items: flex-end;
+  padding: 0.75rem;
+  /* Cadre « passe-partout » en verre autour du tableau */
+  border: clamp(4px, 0.45vw, 8px) solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent),
+    0 1.2rem 2.5rem var(--shadow);
+  /* pas de will-change : GSAP promeut le tableau sur sa propre couche seulement pendant
+     l'animation (force3D « auto »), au lieu de garder ~30 couches GPU en permanence */
+}
+
+/* Estompe les tableaux du dessous vers la couleur du fond (animé par GSAP via --shade) */
+.carousel-slide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: var(--shade);
+  pointer-events: none;
+}
+
+.carousel-slide span {
+  position: relative;
+  z-index: 1;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.carousel-slide img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.carousel-slide video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Vidéo : elle s'arrête au-dessus de la légende (sinon la barre de commandes la recouvre) */
+.carousel-slide--video { --caption: 2.1rem; }
+.carousel-slide--video video { height: calc(100% - var(--caption)); background: #111; }
+
+.carousel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Capsules en verre sous le carrousel */
+.carousel-dots,
+.carousel-arrow,
+.carousel-count {
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+}
+
+.carousel-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.carousel-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--line);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.carousel-dot.is-active {
+  background: var(--accent);
+  transform: scale(1.25);
+}
+
+/* Flèches précédente / suivante, au centre sous l'image */
+.carousel-arrows {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.carousel-arrow {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+
+.carousel-arrow:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  transform: translateY(-1px);
+}
+
+.carousel-arrow:active { transform: translateY(1px); }
+
+.carousel-arrow:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+}
+
+.carousel-count {
+  padding: 0.2rem 0.85rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--text-muted);
+}
+
+/* ───────── Disposition « 3D en vedette » (projet avec modèle 3D) ─────────
+   Texte en haut à gauche, pile de photos en dessous, modèle 3D à droite sur toute la hauteur. */
+.panel--model {
+  grid-template-columns: 40% minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    'text  model'
+    'media model';
+}
+
+.panel--model .panel-text {
+  grid-area: text;
+  justify-content: flex-start;
+  gap: clamp(0.8rem, 1.5vw, 1.4rem);
+}
+
+.panel--model .carousel { grid-area: media; }
+
+/* Case où la fusée est cadrée (vide : sert de repère au JS) */
+.panel-model {
+  position: relative; /* repère de la photo du modèle */
+  grid-area: model;
+  min-height: 0;
+}
+
+/* ── Photo du modèle 3D (gallery-fold.js → takeShots) ──
+   Image plate qui défile pendant le scroll à la place de la 3D (aucun rendu). Quand la salle
+   est calée, la vraie 3D apparaît en fondu par-dessus et la photo s'efface (classe is-live) ;
+   dès qu'on scrolle, la photo revient aussitôt. */
+.model-shot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.model-shot canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0s;
+}
+
+.model-shot.is-live canvas,
+.model-shot.is-live .model-shot-img {
+  opacity: 0;
+  transition-duration: 0.7s;
+}
+
+/* Image fixe du modèle (public/media/model-shots/) : visible dès le chargement de la page,
+   jusqu'à ce que la photo prise en direct (canvas) la remplace */
+.model-shot-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 0s;
+}
+
+.model-shot:has(canvas) .model-shot-img { display: none; }
+
+/* Boîte : une bande de photos (une par projet, chacune de la taille du fond) qui glisse au fond */
+.back-shots {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.back-strip { height: 100%; will-change: transform; }
+.back-strip .model-shot { position: relative; height: 100%; }
+
+/* Le canvas couvre toute la scène, par-dessus la salle : au gros plan, la fusée sort
+   du mur et passe devant le plafond et le sol. Visible seulement à l'arrêt
+   (classe ajoutée par rocket-3d.js). */
+.panel-model-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* le scroll et les gestes passent au travers */
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.panel-model-canvas.is-visible {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.7s;
+}
+
+/* Les copies plafond/sol ne sont pas cliquables */
+.fold-top,
+.fold-bottom { pointer-events: none; }
+
+/* ───────── Salle « boîte » à 5 faces (ordinateur, gallery-fold.js → layout: 'box') ─────────
+   Tailles, angles, positions et découpes en trapèze sont calculés en JS (layoutBox) :
+   ici, seulement l'aspect des faces et la disposition du contenu. */
+.box-3d {
+  --spot-x: 50%; /* projecteur au centre du fond, au-dessus de la fusée */
+  --light: 255, 250, 240;
+  --beam: 0.9;
+  --beam-spread: 30%;
+  --spot-w: 4.5rem;
+  --beam-length: 75%;
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.box-face {
+  position: absolute;
+  overflow: hidden;
+  contain: layout paint; /* une face qui change ne fait pas recalculer les autres */
+}
+
+/* Fond : reprend l'éclairage du mur de la 1re salle (classe fold-center : projecteur + faisceau) */
+.box-back {
+  inset: 0;
+}
+
+/* Murs : plus clairs près du fond (éclairés par le projecteur), plus sombres vers l'avant */
+.box-left {
+  background: linear-gradient(to left, color-mix(in srgb, var(--bg) 95%, var(--text)) 0%, color-mix(in srgb, var(--bg) 90%, var(--text)) 55%, color-mix(in srgb, var(--bg) 84%, var(--text)) 100%);
+}
+
+.box-right {
+  background: linear-gradient(to right, color-mix(in srgb, var(--bg) 95%, var(--text)) 0%, color-mix(in srgb, var(--bg) 90%, var(--text)) 55%, color-mix(in srgb, var(--bg) 84%, var(--text)) 100%);
+}
+
+.box-top {
+  background: linear-gradient(to top, color-mix(in srgb, var(--bg) 96%, var(--text)) 0%, color-mix(in srgb, var(--bg) 88%, var(--text)) 100%);
+  pointer-events: none;
+}
+
+.box-bottom {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 94%, var(--text)) 0%, color-mix(in srgb, var(--bg) 86%, var(--text)) 100%);
+  pointer-events: none;
+}
+
+/* Flaque de lumière au pied du fond : s'éteint avec le projecteur */
+.box-bottom::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 22% 55% at 50% 0%, rgba(var(--light), 0.75), rgba(var(--light), 0) 70%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.scene.is-lit .box-bottom::before {
+  opacity: 1;
+  transition: opacity 0.5s ease 0.1s;
+}
+
+/* Ombre simple du modèle 3D sur le sol, juste devant le fond (tache floue en dégradé, sans
+   calcul 3D). Elle apparaît avec le modèle (classe `has-model`, posée par gallery-fold.js),
+   disparaît pendant les gros plans (`is-zoomed`), et sa forme dépend du modèle (`data-model`). */
+.floor-shadow {
+  --shadow-w: 0.62; /* largeur, en part de la largeur du fond */
+  --shadow-h: 0.2; /* profondeur sur le sol, en part de la largeur du fond */
+  position: absolute;
+  left: 50%;
+  top: calc(var(--box-w) * 0.04);
+  width: calc(var(--box-w) * var(--shadow-w));
+  height: calc(var(--box-w) * var(--shadow-h));
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--text) 32%, transparent), color-mix(in srgb, var(--text) 12%, transparent) 55%, color-mix(in srgb, var(--text) 0%, transparent));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.scene.has-model .floor-shadow {
+  opacity: 1;
+  transition: opacity 0.7s ease 0.15s;
+}
+
+/* Gros plan : le modèle sort de la salle, son ombre au sol s'efface */
+.scene.has-model.is-zoomed .floor-shadow {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+/* Fusée : ombre en forme de bâton (fine, allongée, inclinée comme la fusée),
+   un peu plus large côté ailerons (à gauche) */
+.scene[data-model='rocket'] .floor-shadow {
+  --shadow-w: 0.5;
+  --shadow-h: 0.032;
+  top: calc(var(--box-w) * 0.07);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 26%, transparent);
+  filter: blur(4px); /* élément petit et fixe : le flou n'est calculé qu'une fois */
+  rotate: -5deg;
+}
+
+.scene[data-model='rocket'] .floor-shadow::after {
+  content: '';
+  position: absolute;
+  left: 2%;
+  top: 50%;
+  width: 16%;
+  height: 260%;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: inherit;
+}
+
+/* Dioramas (ADR, robot) : plateau large, ombre plus large */
+.scene[data-model='adr'] .floor-shadow,
+.scene[data-model='robot'] .floor-shadow {
+  --shadow-w: 0.78;
+  --shadow-h: 0.24;
+}
+
+/* Contenu des faces : une colonne de panneaux, un par projet, qui monte au scroll */
+.box-align {
+  position: absolute;
+  inset: 0;
+}
+
+.box-content {
+  will-change: transform;
+}
+
+.box-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 3vh; /* même écart sur toutes les faces : les projets restent alignés d'un mur à l'autre */
+}
+
+.box-panel {
+  flex-shrink: 0;
+  height: var(--box-h);
+  position: relative;
+  contain: layout style;
+}
+
+/* Mur de gauche : le texte */
+.box-panel--text {
+  display: flex;
+  padding: clamp(1.25rem, 3vh, 2.5rem) clamp(1rem, 2.5vw, 2.5rem);
+}
+
+.box-panel--text .panel-text {
+  flex: 1;
+}
+
+.box-panel--text .panel-title {
+  font-size: clamp(2.4rem, 4.8vw, 6rem);
+}
+
+/* Mur de droite : le carrousel */
+.box-panel--media {
+  display: flex;
+  padding: clamp(1.25rem, 3vh, 2.5rem) clamp(1rem, 2.5vw, 2.5rem);
+}
+
+.box-panel--media .carousel {
+  flex: 1;
+}
+
+/* ───────── Mobile : texte au-dessus du carrousel ───────── */
+@media (max-width: 800px) {
+  .wrapper-3d {
+    --fold-w: 88vw;
+    --fold-h: 74vh;
+    --spot-x: 50%;
+    perspective: 40vw;
+  }
+
+  .panel {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .panel-text { gap: 0.8rem; }
+
+  /* 3D en vedette sur mobile : texte, puis la fusée, puis les photos */
+  .panel--model {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas: 'text' 'model' 'media';
+  }
+  .panel-title { font-size: 2.4rem; }
+  /* Le faisceau éclaire le mur, pas le texte : le contenu passe au-dessus (z-index > 5) */
+  .fold-align {
+    position: relative;
+    z-index: 6;
+  }
+  .panel-desc { display: none; }
+  .panel-year { display: none; }
+  .panel-tags { margin-top: 0.6rem; }
+}
+
+/* Hors de l'écran (effects/offscreen.js) : salle masquée, ses calques disparaissent */
+.scene.is-offscreen .scene-stage { visibility: hidden; }

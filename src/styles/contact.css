@@ -1,0 +1,245 @@
+/* ───────── Section finale « Contact » ───────── */
+.contact {
+  min-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+  /* Fond vert profond : couleurs du thème inversées ici (comme la section Stage) */
+  --bg: var(--deep);
+  --text: var(--on-deep);
+  --text-muted: color-mix(in srgb, var(--on-deep) 68%, var(--deep));
+  --line: color-mix(in srgb, var(--on-deep) 16%, transparent);
+  --title: var(--on-deep);
+  --title-mark: var(--stage-mark); /* sur fond foncé : rectangle vert olive (le jaune rendrait le titre clair illisible) */
+  --accent-ink: var(--accent);
+  /* boutons en verre : version sombre */
+  --glass-bg: color-mix(in srgb, var(--on-deep) 10%, transparent);
+  --glass-border: color-mix(in srgb, var(--on-deep) 28%, transparent);
+  --glass-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+  color: var(--text);
+  /* lumière douce en haut, comme le spot de la salle des projets */
+  background: radial-gradient(ellipse 60% 55% at 50% 0%, color-mix(in srgb, var(--deep) 82%, var(--on-deep)) 0%, var(--deep) 70%);
+}
+
+.contact-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(4rem, 10vw, 8rem) var(--pad);
+}
+
+.contact-title {
+  margin-top: 1rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3rem, 9vw, 8.5rem);
+  line-height: 0.95;
+  color: var(--title);
+}
+
+
+.contact-text {
+  max-width: 46ch;
+  margin-top: clamp(1.25rem, 2.5vw, 2rem);
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+/* Email en grand, souligné qui se dessine au survol */
+.contact-email {
+  margin-top: clamp(2rem, 4vw, 3rem);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.6rem, 3.6vw, 3.2rem);
+  color: var(--text);
+  text-decoration: none;
+  background: linear-gradient(var(--accent), var(--accent)) left bottom / 0 2px no-repeat;
+  transition: background-size 0.4s ease, color 0.3s;
+}
+
+a.contact-email:hover,
+a.contact-email:focus-visible {
+  color: var(--accent-ink);
+  background-size: 100% 2px;
+  outline: none;
+}
+
+.contact-email.is-placeholder {
+  color: var(--text-muted);
+  border-bottom: 1px dashed var(--text-muted);
+  cursor: help;
+}
+
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+/* Aperçu du CV (format A4) */
+.contact-cv {
+  width: min(100%, 62rem);
+  margin-top: clamp(2.25rem, 4.5vw, 3.5rem);
+  padding: clamp(0.4rem, 0.7vw, 0.65rem);
+  border: 1px solid var(--glass-border);
+  border-radius: 0.75rem;
+  background: var(--glass-bg);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent),
+    0 1.2rem 2.5rem var(--shadow);
+}
+
+.contact-cv-frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  border: 0;
+  border-radius: 0.45rem;
+  background: #fff;
+}
+
+.contact-cv-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  height: 100%;
+  padding: 2rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* ───────── Pied de page (dans la section Contact, sur le vert profond) ───────── */
+.site-footer {
+  position: relative;
+  padding: clamp(3rem, 6vw, 5rem) var(--pad);
+  border-top: 1px solid var(--line);
+  /* un peu plus sombre que la section, avec un halo jaune très doux en bas */
+  background:
+    radial-gradient(60% 80% at 50% 120%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    color-mix(in srgb, #000 18%, var(--deep));
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 4rem);
+}
+
+.footer-name {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 4vw, 3.6rem);
+  line-height: 1;
+  color: var(--text);
+}
+
+.footer-tagline {
+  max-width: 30ch;
+  margin-top: 0.8rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* Statut : point vert qui pulse */
+.footer-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+  padding: 0.45rem 0.9rem 0.45rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--on-deep) 5%, transparent);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.footer-dot {
+  position: relative;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #5ee08a;
+}
+
+.footer-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: footer-pulse 2s ease-out infinite;
+}
+
+@keyframes footer-pulse {
+  from { transform: scale(1); opacity: 0.7; }
+  to { transform: scale(2.8); opacity: 0; }
+}
+
+.footer-head {
+  margin-bottom: 1rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.footer-col ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.footer-col a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.25s, translate 0.25s;
+}
+
+.footer-col a:hover,
+.footer-col a:focus-visible {
+  color: var(--text);
+  translate: 0.2rem 0;
+  outline: none;
+}
+
+.site-footer svg {
+  width: 0.9em;
+  height: 0.9em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 900px) {
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-brand { grid-column: 1 / -1; }
+}
+
+@media (max-width: 520px) {
+  .footer-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-dot::after { animation: none; }
+}
+
+/* Hors de l'écran (effects/offscreen.js) : masque l'aperçu PDF pendant le scroll des autres sections */
+.contact.is-offscreen .contact-cv { visibility: hidden; }

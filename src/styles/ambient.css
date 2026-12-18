@@ -1,0 +1,35 @@
+/* ───────── Ambiance : vignettage et aberration chromatique ─────────
+   Purement décoratif (aucun clic bloqué).
+   Réglages : --vignette (assombrissement des bords), --vignette-light (part gardée sur les sections claires). */
+
+:root {
+  --vignette: 0.2;
+  --vignette-light: 0.45;
+}
+
+/* ── Vignettage cinéma : bords de l'écran légèrement assombris ── */
+.fx-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 80; /* sous le menu (90) et les fenêtres (95+) */
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgb(6 20 12 / var(--vignette)) 100%);
+  opacity: var(--vignette-light); /* plus discret sur le crème : sinon les bords paraissent sales */
+  transition: opacity 0.8s ease;
+}
+
+/* Plus marqué sur les sections sombres (le menu indique la section en cours : effects/nav.js) */
+html:has(.site-nav[data-section='experience']) .fx-vignette,
+html:has(.site-nav[data-section='posters']) .fx-vignette,
+html:has(.site-nav[data-section='contact']) .fx-vignette {
+  opacity: 1;
+}
+
+/* ── Aberration chromatique : franges rouge / bleue très fines sur les très grands titres ── */
+.section-title,
+.contact-title,
+.xp-company {
+  text-shadow:
+    -1.5px 0 rgb(255 60 90 / 0.22),
+    1.5px 0 rgb(40 170 255 / 0.22);
+}

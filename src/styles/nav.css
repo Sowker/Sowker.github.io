@@ -1,0 +1,136 @@
+/* ───────── Menu de navigation : juste les noms des sections ─────────
+   Pas de boîte : un fond crème qui s'efface vers le bas pour rester lisible
+   au-dessus du contenu. La section en cours reçoit un point orange. */
+.site-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 90;
+  display: flex;
+  justify-content: center;
+  padding: clamp(0.7rem, 2vh, 1.2rem) var(--pad) clamp(1.2rem, 3vh, 1.8rem);
+  background: linear-gradient(var(--bg) 65%, color-mix(in srgb, var(--bg) 0%, transparent));
+  translate: 0 -100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: translate 0.5s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.4s;
+}
+
+.site-nav.is-visible {
+  translate: 0 0;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.site-nav ul {
+  list-style: none;
+  display: flex;
+  gap: clamp(0.25rem, 2.2vw, 2.25rem);
+}
+
+.site-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.site-nav-lang {
+  display: flex;
+  align-items: center;
+  padding: 0.35rem 0.3rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.site-nav-lang:hover,
+.site-nav-lang:focus-visible {
+  color: var(--text);
+  outline: none;
+}
+
+.site-nav-lang:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+/* Point de la section en cours : il grossit depuis rien */
+.site-nav a::before {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--accent);
+  scale: 0;
+  margin-right: -0.85rem; /* ne prend pas de place tant qu'il est caché */
+  transition: scale 0.35s ease, margin 0.35s ease;
+}
+
+.site-nav a:hover,
+.site-nav a:focus-visible,
+.site-nav a.is-active {
+  color: var(--text);
+  outline: none;
+}
+
+.site-nav a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+.site-nav a.is-active::before {
+  scale: 1;
+  margin-right: 0;
+}
+
+@media (max-width: 600px) {
+  .site-nav { padding-inline: 0.5rem; }
+  .site-nav ul { gap: 0.1rem; }
+  .site-nav a,
+  .site-nav-lang {
+    gap: 0.3rem;
+    padding: 0.35rem 0.35rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+  }
+  .site-nav a::before { width: 0.3rem; height: 0.3rem; margin-right: -0.6rem; }
+  .site-nav a.is-active::before { margin-right: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav a::before { transition: none; }
+}
+
+/* Sur les sections à fond vert (Stage, Contact), le menu prend le même fond */
+.site-nav:has(a.is-active[href="#experience"]) { --bg: var(--deep); }
+.site-nav:has(a.is-active[href="#contact"]) { --bg: var(--deep); }
+
+.site-nav:has(a.is-active[href="#experience"]),
+.site-nav:has(a.is-active[href="#contact"]) {
+  --text: var(--on-deep);
+  --text-muted: color-mix(in srgb, var(--on-deep) 70%, var(--bg));
+  --accent-ink: var(--accent);
+  color: var(--text);
+}
+
+/* Sur le mur d'affiches (plein écran) : pas de bandeau, le menu flotte sur les écrans */
+.site-nav[data-section="posters"] {
+  background: none;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.85), 0 0 10px rgb(0 0 0 / 0.6);
+}

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr" class="is-loading">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Portfolio de Rémi PYT, étudiant ingénieur en systèmes embarqués et robotique." />
+    <meta name="theme-color" content="#F8FCF2" />
+    <meta name="color-scheme" content="light" />
+    <title>Rémi PYT · Portfolio</title>
+    <!-- Polices du nom (REMI Pyt) préchargées : le titre s'affiche et se cale plus tôt.
+         Chemins relatifs : Vite les remplace au build par les fichiers publiés. -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="./node_modules/@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="./node_modules/@fontsource/pinyon-script/files/pinyon-script-latin-400-normal.woff2"
+    />
+    <!-- Écran de chargement : styles dans la page (et non dans un fichier CSS) pour qu'il
+         s'affiche immédiatement, avant le reste du site. Logique : src/effects/loader.js -->
+    <style>
+      html.is-loading { overflow: hidden; }
+      .loader {
+        position: fixed;
+        inset: 0;
+        z-index: 99; /* sous le grain du site (100) */
+        display: grid;
+        place-items: center;
+        background: #F8FCF2; /* = --bg (base.css) */
+        color: #375534; /* = --text */
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        clip-path: inset(0 0 0 0);
+        transition: clip-path 0.9s cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      .loader-inner {
+        display: grid;
+        justify-items: center;
+        gap: 1.1rem;
+        transition: opacity 0.35s ease, translate 0.6s ease;
+      }
+      .loader-name {
+        margin: 0;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.42em;
+        text-indent: 0.42em; /* compense l'espacement après la dernière lettre : texte bien centré */
+        text-transform: uppercase;
+      }
+      .loader-bar {
+        position: relative;
+        width: min(11rem, 50vw);
+        height: 1px;
+        background: rgba(55, 85, 52, 0.15);
+        overflow: hidden;
+      }
+      .loader-bar span {
+        position: absolute;
+        inset: 0;
+        background: #375534;
+        transform: scaleX(var(--p, 0));
+        transform-origin: left;
+      }
+      .loader-count {
+        margin: 0;
+        font-size: 0.62rem;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        font-variant-numeric: tabular-nums;
+        color: rgba(55, 85, 52, 0.6);
+      }
+      /* Sortie : le contenu s'efface, puis l'écran remonte et dévoile la page */
+      .loader.is-done .loader-inner { opacity: 0; translate: 0 -0.6rem; }
+      .loader.is-done { clip-path: inset(0 0 100% 0); transition-delay: 0.2s; }
+      @media (prefers-reduced-motion: reduce) {
+        .loader, .loader-inner { transition: opacity 0.3s ease; }
+        .loader.is-done { clip-path: none; opacity: 0; transition-delay: 0s; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="loader" id="loader" role="status" aria-live="polite">
+      <div class="loader-inner">
+        <p class="loader-name">Rémi Pyt</p>
+        <div class="loader-bar" aria-hidden="true"><span></span></div>
+        <p class="loader-count"><span class="loader-value">0</span>&nbsp;%</p>
+      </div>
+    </div>
+    <script>
+      // Fait avancer la barre tout de suite, pendant que le JS du site se télécharge
+      // (src/effects/loader.js reprend ensuite la main à partir de window.__loader.p).
+      (function () {
+        var L = (window.__loader = { p: 0, on: true });
+        var bar = document.querySelector('.loader-bar span');
+        var val = document.querySelector('.loader-value');
+        (function tick() {
+          if (!L.on) return;
+          L.p += (0.6 - L.p) * 0.025; // approche 60 % de plus en plus lentement
+          bar.style.setProperty('--p', L.p.toFixed(3));
+          val.textContent = Math.round(L.p * 100);
+          requestAnimationFrame(tick);
+        })();
+      })();
+    </script>
+    <div class="grain" aria-hidden="true"></div>
+    <!-- Effet « devant la caméra » (src/styles/ambient.css) : vignettage -->
+    <div class="fx-vignette" aria-hidden="true"></div>
+
+    <!-- Menu : apparaît une fois le nom dépassé. data-sections = sections couvertes par chaque lien -->
+    <nav class="site-nav" aria-label="Sections">
+      <ul>
+        <li><a href="#about" data-sections="about">À propos</a></li>
+        <li><a href="#experience" data-sections="experience">Stage</a></li>
+        <li><a href="#projects" data-sections="projects more-projects">Projets</a></li>
+        <li><a href="#parcours" data-sections="parcours">Parcours</a></li>
+        <li><a href="#contact" data-sections="posters contact">Contact</a></li>
+        <li><button type="button" class="site-nav-lang" id="lang-toggle" aria-label="Passer le site en anglais">FR</button></li>
+      </ul>
+    </nav>
+
+    <main>
+      <!-- 1. Hero : le nom -->
+      <section class="hero" id="top">
+        <h1 class="hero-name" aria-label="Rémi PYT">
+          <span class="hero-word hero-word--first"></span>
+          <span class="hero-word hero-word--last"></span>
+        </h1>
+        <p class="hero-tagline">
+          <span class="hero-tagline-accent">Recherche alternance</span>
+          <span class="hero-tagline-sep" aria-hidden="true">·</span>
+          <span>5<sup>e</sup> année d’ingénieur en systèmes embarqués</span>
+          <span class="hero-tagline-sep" aria-hidden="true">·</span>
+          <span>2027 / 2028</span>
+        </p>
+      </section>
+
+      <!-- 2. À propos (contenu : src/data/about.js) -->
+      <section class="about" id="about" aria-label="À propos"></section>
+
+      <!-- 3. Stage : borne 3D au centre, grandes lignes à gauche, points à droite (contenu : src/data/experience.js) -->
+      <section class="experience" id="experience" aria-label="Stage"></section>
+
+      <!-- 4. Projets principaux : salle 3D « boîte » (contenu : src/data/projects.js) -->
+      <section class="projects" id="projects">
+        <div class="projects-intro">
+          <h2 class="section-title"><span class="title-mark">Projets</span></h2>
+        </div>
+        <div class="projects-scenes" id="projects-scenes"></div>
+      </section>
+
+      <!-- 5. Autres projets : galerie en colonnes décalées (contenu : src/data/more-projects.js) -->
+      <section class="more" id="more-projects">
+        <div class="more-head">
+          <h2 class="section-title more-title"><span class="title-mark">Autres projets</span></h2>
+          <div class="more-aside">
+            <p class="more-hint">Le reste de mes projets, à l’école et en perso. Cliquez sur un projet pour l’ouvrir.</p>
+          </div>
+        </div>
+        <div class="more-gallery" id="more-gallery"></div>
+      </section>
+
+      <!-- 6. Parcours : frise horizontale au scroll (contenu : src/data/timeline.js) -->
+      <section class="journey" id="parcours">
+        <div class="journey-head">
+          <div>
+            <p class="eyebrow"><span class="legend-formation">Formation</span> · <span class="legend-experience">Expérience</span></p>
+            <h2 class="section-title"><span class="title-mark">Parcours</span></h2>
+          </div>
+          <p class="journey-hint" aria-hidden="true">Continuez à défiler →</p>
+        </div>
+        <div class="journey-viewport">
+          <div class="journey-track"></div>
+        </div>
+      </section>
+
+      <!-- 6 bis. Affiches : mur de 9 écrans cathodiques, plein écran (contenu : src/data/posters.js) -->
+      <section class="posters" id="posters" aria-label="Mes affiches"></section>
+    </main>
+
+    <!-- 7. Contact (contenu : src/data/contact.js) -->
+    <section class="contact" id="contact" aria-label="Contact"></section>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

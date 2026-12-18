@@ -1,0 +1,628 @@
+/* ───────── Section « Autres projets » : filtres par thème + grille de cartes ───────── */
+.more {
+  /* vert du filtre actif : entre le vert profond (Contact) et le vert olive (Stage), plus doux que --deep.
+     Plus de --deep = plus foncé, plus de --stage-bg = plus clair */
+  --more-green: color-mix(in srgb, var(--deep) 35%, var(--stage-bg));
+  padding: clamp(4rem, 9vw, 8rem) var(--pad);
+  border-top: 1px solid var(--line);
+}
+
+.more-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+
+.more-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.8rem;
+  margin-left: auto; /* reste à droite, même quand il passe sous le titre */
+}
+
+.more-hint {
+  max-width: 32ch;
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.more-hint { text-align: right; }
+
+/* Filtres par thème : capsule en verre, le bouton actif est plein */
+.more-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+}
+
+.more-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s;
+}
+
+/* pastille de la couleur du thème */
+.more-filter[style]::before {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 25%, transparent);
+}
+
+.more-filter:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+
+.more-filter.is-active {
+  background: var(--more-green);
+  color: var(--on-deep);
+}
+
+.more-filter:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
+/* ───────── Grille de cartes (remplie par more-gallery.js) ───────── */
+.more-gallery {
+  position: relative; /* repère des cartes pendant l'animation des filtres */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 1.6vw, 1.5rem);
+  align-items: stretch;
+}
+
+.more-card {
+  /* Carte blanche, texte vert foncé (couleurs du thème clair) */
+  --card-ink: #375534;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--card-ink) 10%, transparent);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--card-ink) 6%, transparent);
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s, border-color 0.35s;
+}
+
+.more-card[hidden] { display: none; }
+
+/* Visuel : encart arrondi sur fond clair neutre à petits points, technos en légende */
+.more-card-visual {
+  position: relative;
+  height: clamp(9.5rem, 13vw, 11.5rem);
+  flex: none;
+  margin: 0.55rem 0.55rem 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--card-ink) 9%, transparent) 1px, transparent 1.5px) 0 0 / 16px 16px,
+    color-mix(in srgb, var(--card-ink) 3%, #fff);
+}
+
+.more-card-caption {
+  position: absolute;
+  z-index: 1;
+  top: 0.8rem;
+  left: 1rem;
+  right: 1rem;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.7rem;
+  color: color-mix(in srgb, var(--card-ink) 75%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.more-card-icon {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 0.6rem); /* un peu sous la légende */
+  translate: -50% -50%;
+  height: 66%;
+  max-width: 70%;
+  object-fit: contain;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Illustration (.svg, fond transparent : le fond à points passe derrière) */
+.more-card-cover {
+  position: absolute;
+  inset: 1.9rem 0.6rem 0.3rem; /* sous la légende */
+  width: calc(100% - 1.2rem);
+  height: calc(100% - 2.2rem);
+  object-fit: contain;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Capture d'écran : remplit tout le cadre, légende lisible sur un dégradé */
+.more-card-cover.is-photo {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.more-card.has-photo .more-card-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3rem;
+  background: linear-gradient(rgb(0 0 0 / 0.55), transparent);
+  pointer-events: none;
+}
+
+.more-card.has-photo .more-card-caption {
+  z-index: 1;
+  color: rgb(255 255 255 / 0.92);
+}
+
+.more-card:hover .more-card-cover { transform: scale(1.04); }
+
+/* Flèche jaune en bas à droite du visuel, au survol */
+.more-card-arrow {
+  position: absolute;
+  z-index: 2;
+  right: 0.8rem;
+  bottom: 0.8rem;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--card-ink);
+  opacity: 0;
+  translate: 0 0.4rem;
+  transition: opacity 0.3s, translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.more-card-arrow svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.more-card:hover .more-card-arrow { opacity: 1; translate: 0 0; }
+
+/* Texte de la carte */
+.more-card-body {
+  --text: var(--card-ink);
+  --title: var(--card-ink);
+  --text-muted: color-mix(in srgb, var(--card-ink) 72%, #fff);
+  --line: color-mix(in srgb, var(--card-ink) 12%, transparent);
+  --accent-ink: #8a6400;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.1rem 1.35rem 1.25rem;
+  color: var(--text);
+}
+
+/* Numéro + thème au-dessus du titre (ex. « 01 · Systèmes embarqués ») */
+.more-card-num {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.more-card-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 1.9vw, 1.85rem);
+  line-height: 1.05;
+  color: var(--title);
+}
+
+.more-card-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.more-card-open:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
+
+.more-card-kind {
+  margin-top: -0.35rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--accent-ink);
+}
+
+.more-card-desc {
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.more-card-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: auto; /* tags et lien collés en bas : cartes d'une même rangée alignées */
+  padding-top: 0.3rem;
+}
+
+.more-card-tags li {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card-ink) 7%, transparent);
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.more-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* « Code source » : bouton plein */
+.more-card-link:not(.is-private) {
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: var(--card-ink);
+  color: #fff;
+  transition: background 0.25s;
+}
+
+.more-card-link:not(.is-private):hover { background: var(--deep); }
+
+.more-card-link svg {
+  width: 0.95em;
+  height: 0.95em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* « Dépôt privé » : simple mention */
+.more-card-link.is-private {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Survol : la carte se soulève, son bord fonce, l'icône grossit */
+.more-card:hover {
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--card-ink) 22%, transparent);
+  box-shadow: 0 1.2rem 2.6rem color-mix(in srgb, var(--card-ink) 12%, transparent);
+}
+
+.more-card:hover .more-card-icon { transform: scale(1.08) rotate(-2deg); }
+
+/* ───────── Modale centrée (détails d'un projet) ───────── */
+html.has-bento-modal { overflow: hidden; }
+
+.bento-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.5rem, 1.5vw, 1.5rem);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.bento-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.bento-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.bento-modal-card {
+  position: relative;
+  width: min(86rem, 100%);
+  max-height: min(96vh, 58rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.85fr);
+  gap: clamp(1rem, 2vw, 1.75rem);
+  padding: clamp(1rem, 2vw, 1.5rem);
+  overflow-y: auto;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--bg) 50%, #fff), var(--bg-soft));
+  border: 1px solid var(--glass-border);
+  border-top: 6px solid var(--c, var(--accent));
+  box-shadow: 0 1.8rem 4rem color-mix(in srgb, var(--text) 24%, transparent);
+  transform: translateY(1rem) scale(0.97);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bento-modal.is-open .bento-modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.bento-modal-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.bento-modal-close:hover,
+.bento-modal-close:focus-visible {
+  transform: scale(1.06);
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.bento-modal-close svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.bento-modal-media {
+  position: relative;
+  min-height: clamp(22rem, 65vh, 42rem);
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--text) 9%, transparent) 1.2px, transparent 1.7px) 0 0 / 18px 18px,
+    var(--c, var(--bg-soft));
+  border: clamp(5px, 0.5vw, 8px) solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent),
+    0 0.9rem 2rem var(--shadow);
+  overflow: hidden;
+}
+
+.bento-modal-img {
+  position: absolute;
+  inset: 14%;
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+}
+
+.bento-modal-gallery {
+  position: absolute;
+  inset: 0;
+}
+
+.bento-modal-gallery-visual {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0.75rem;
+  object-fit: contain;
+}
+
+.bento-modal-gallery-video {
+  background: #171412;
+}
+
+.bento-modal-gallery[data-media-type="video"] .bento-modal-gallery-count {
+  top: 0.75rem;
+  bottom: auto;
+}
+
+.bento-modal-gallery-nav {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  color: var(--text);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.bento-modal-gallery-prev { left: 0.75rem; }
+.bento-modal-gallery-next { right: 0.75rem; }
+
+.bento-modal-gallery-nav svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bento-modal-gallery-nav:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.bento-modal-gallery-count {
+  position: absolute;
+  z-index: 1;
+  bottom: 0.75rem;
+  left: 50%;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  color: var(--text);
+  font-size: 0.75rem;
+  transform: translateX(-50%);
+}
+
+.bento-modal-media-label {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.bento-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 0.3rem;
+}
+
+.bento-modal-kind {
+  margin-bottom: 0.35rem;
+  padding-right: 2.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.bento-modal-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding-right: 2.4rem;
+}
+
+.bento-modal-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+  line-height: 1.05;
+  color: var(--text);
+}
+
+
+.bento-modal-desc {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.bento-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.bento-tags li {
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  font-size: 0.75rem;
+}
+
+.bento-github {
+  margin-top: auto;
+  align-self: flex-start;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+.bento-github[hidden] { display: none; }
+
+.bento-github:hover,
+.bento-github:focus-visible { text-decoration: underline; }
+
+@media (max-width: 720px) {
+  .bento-modal-card {
+    grid-template-columns: 1fr;
+  }
+  .bento-modal-media {
+    min-height: clamp(18rem, 62vw, 30rem);
+  }
+}
+
+/* Téléphone : textes d'en-tête alignés à gauche */
+@media (max-width: 600px) {
+  .more-aside { align-items: flex-start; }
+  .more-hint { text-align: left; }
+  .more-gallery { grid-template-columns: 1fr; }
+  .more-filters { justify-content: flex-start; border-radius: 1.2rem; }
+}
+
+/* Tablette : 2 colonnes */
+@media (min-width: 601px) and (max-width: 1000px) {
+  .more-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Hors de l'écran (effects/offscreen.js) : cartes masquées (moins de calques à gérer) */
+.more-gallery.is-offscreen .more-card { visibility: hidden; }

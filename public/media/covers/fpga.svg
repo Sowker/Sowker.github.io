@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<style>
+text{font-family:Consolas, 'Courier New', monospace;fill:#375534}
+
+.led{animation:chase 1s ease-in-out infinite}
+@keyframes chase{0%,100%{fill:#fbfdf6}30%{fill:#e0a91b}}
+.snd{animation:snd 1s ease-in-out infinite}
+@keyframes snd{0%,100%{opacity:.15}50%{opacity:1}}
+.flow{animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-10}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+
+<path d="M60 60 V140 M30 100 H60" stroke="#9fb096" stroke-width="3"/>
+<rect x="40" y="82" width="40" height="36" rx="6" fill="#fbfdf6" stroke="#375534" stroke-width="3.5"/><circle cx="60" cy="100" r="8" fill="#e0a91b" class="btn"/>
+<path d="M82 100 H138" stroke="#375534" stroke-width="3" stroke-dasharray="2 8" class="flow"/>
+<path d="M170 46 V34 M170 154 V166" stroke="#375534" stroke-width="4"/><path d="M190 46 V34 M190 154 V166" stroke="#375534" stroke-width="4"/><path d="M210 46 V34 M210 154 V166" stroke="#375534" stroke-width="4"/><path d="M230 46 V34 M230 154 V166" stroke="#375534" stroke-width="4"/><path d="M250 46 V34 M250 154 V166" stroke="#375534" stroke-width="4"/><path d="M150 66 H138 M270 66 H282" stroke="#375534" stroke-width="4"/><path d="M150 86 H138 M270 86 H282" stroke="#375534" stroke-width="4"/><path d="M150 106 H138 M270 106 H282" stroke="#375534" stroke-width="4"/><path d="M150 126 H138 M270 126 H282" stroke="#375534" stroke-width="4"/>
+<rect x="150" y="46" width="120" height="108" rx="12" fill="#fbfdf6" stroke="#375534" stroke-width="4.5"/>
+<text x="176" y="94" font-size="16" font-weight="700">FPGA</text><text x="172" y="116" font-size="11">FSM · LFSR</text>
+<path d="M282 74 H306 M282 134 H306" stroke="#375534" stroke-width="3"/>
+<circle class="led" style="animation-delay:0.0s" cx="318" cy="74" r="10" fill="#FFD95E" stroke="#375534" stroke-width="3"/><circle class="led" style="animation-delay:0.2s" cx="348" cy="74" r="10" fill="#FFD95E" stroke="#375534" stroke-width="3"/><circle class="led" style="animation-delay:0.4s" cx="378" cy="74" r="10" fill="#FFD95E" stroke="#375534" stroke-width="3"/><circle class="led" style="animation-delay:0.6000000000000001s" cx="408" cy="74" r="10" fill="#FFD95E" stroke="#375534" stroke-width="3"/><circle class="led" style="animation-delay:0.8s" cx="438" cy="74" r="10" fill="#FFD95E" stroke="#375534" stroke-width="3"/>
+<g transform="translate(316 112)"><rect width="38" height="44" rx="8" fill="#fbfdf6" stroke="#375534" stroke-width="3.5"/><circle cx="19" cy="22" r="8" stroke="#375534" stroke-width="3"/>
+<path class="snd" d="M50 12 q10 10 0 20 M60 4 q18 18 0 36" stroke="#e0a91b" stroke-width="3.5"/></g>
+</svg>

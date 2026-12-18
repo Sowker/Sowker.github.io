@@ -1,0 +1,182 @@
+/* ───────── Affiches : mur de photos, plein écran ─────────
+   Grille de 16 × 10 cases qui remplit l'écran, sans marge. Chaque photo occupe un rectangle de
+   cases (placement dans src/data/posters.js). L'affiche est montrée en entier (rien n'est coupé) ;
+   l'espace restant autour est rempli par la même image, floutée et assombrie. */
+.posters {
+  /* même vert profond que Contact, couleurs inversées (texte clair) */
+  --bg: var(--deep);
+  --text: var(--on-deep);
+  --text-muted: color-mix(in srgb, var(--on-deep) 68%, var(--deep));
+  --title: var(--on-deep);
+  --title-mark: var(--stage-bg); /* sur fond foncé : rectangle vert olive (comme Contact) */
+  background: var(--deep);
+  color: var(--text);
+}
+
+/* Titre « Mes créations » au-dessus du mur */
+.posters-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: clamp(5rem, 12vh, 8rem) var(--pad) clamp(1.75rem, 4vh, 3rem);
+}
+
+.posters-text {
+  max-width: 36ch;
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* Le mur : exactement un écran de haut, sans marge */
+.photo-wall {
+  list-style: none;
+  height: 100vh;
+  height: 100svh;
+  background: #0b0d0c;
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  gap: 2px; /* fin trait sombre entre les photos */
+}
+
+.wall-item {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #111;
+}
+
+/* Fond : la même image, en plein cadre, floutée et assombrie (pas de bandes noires) */
+.wall-bg {
+  position: absolute;
+  inset: -20px;
+  background: center / cover no-repeat;
+  filter: blur(18px) brightness(0.55) saturate(1.2);
+}
+
+/* Couleur unie (champ `bg`) : ni flou ni assombrissement */
+.wall-bg[style^='background:'] { filter: none; inset: 0; }
+
+.wall-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.wall-photo.is-off { cursor: default; }
+
+.wall-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.4s ease, filter 0.3s;
+}
+
+/* Logos sur fond uni : l'image remplit la case (seuls les bords du fond sont rognés) */
+.wall-item.is-cover .wall-photo img { object-fit: cover; }
+
+.wall-photo:hover img {
+  transform: scale(1.03);
+  filter: brightness(1.08);
+}
+
+.wall-photo:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* ── Affiche en grand (clic sur un écran) ── */
+.poster-viewer {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: clamp(1rem, 4vw, 3rem) clamp(3.5rem, 8vw, 6rem);
+  border: 0;
+  background: transparent;
+  color: #f3f8ee;
+  place-items: center;
+}
+
+.poster-viewer[open] { display: grid; }
+
+.poster-viewer::backdrop {
+  background: rgb(6 10 8 / 0.9);
+  backdrop-filter: blur(4px);
+}
+
+.poster-viewer-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  max-height: 100%;
+  min-height: 0;
+}
+
+.poster-viewer-img {
+  max-width: 100%;
+  max-height: calc(100dvh - 9rem);
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.6);
+}
+
+.poster-viewer-caption {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(243 248 238 / 0.75);
+}
+
+.poster-viewer-btn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.08);
+  color: #f3f8ee;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.poster-viewer-btn:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.poster-viewer-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.poster-viewer-close { top: 1rem; right: 1rem; }
+.poster-viewer-prev { left: clamp(0.5rem, 2vw, 1.5rem); top: 50%; translate: 0 -50%; }
+.poster-viewer-next { right: clamp(0.5rem, 2vw, 1.5rem); top: 50%; translate: 0 -50%; }
+
+/* ── Écrans en portrait (téléphone) : le mur ne peut pas remplir l'écran sans écraser les
+   affiches ; il devient une grille de 2 colonnes, les affiches mises en avant sur toute la largeur ── */
+@media (max-aspect-ratio: 1/1) {
+  .posters-text { text-align: left; }
+  .photo-wall { height: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-flow: row dense; }
+  .wall-item { grid-area: auto !important; aspect-ratio: 16 / 10; }
+  .wall-item.is-featured { grid-column: span 2 !important; }
+  .poster-viewer { padding: 3.5rem 0.75rem 1rem; }
+  .poster-viewer-prev,
+  .poster-viewer-next { top: auto; bottom: 1rem; translate: none; }
+}

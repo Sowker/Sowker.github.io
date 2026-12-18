@@ -1,0 +1,353 @@
+/* ───────── Section « Parcours » : frise horizontale au scroll ─────────
+   Axe du temps au milieu : formation au-dessus, expérience en dessous.
+   Positions en « unités année » (--x, --len…) × largeur d'une année (--yw). */
+.journey {
+  --yw: clamp(17rem, 26vw, 26rem); /* largeur d'une année */
+  /* Couleurs de la frise (change-les ici) :
+     --formation : cartes Formation ; l'expérience prend --accent-ink (texte) et --accent (fonds) */
+  --formation: #2f7d5a; /* vert émeraude */
+  --tint-formation: color-mix(in srgb, var(--formation) 14%, #fff); /* fond des cartes Formation */
+  --tint-experience: color-mix(in srgb, var(--accent) 26%, #fff); /* fond des cartes Expérience */
+  --axis-h: 6rem; /* bande de l'axe : années au-dessus du trait, jalons en dessous */
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(4.75rem, 11vh, 6rem) 0 clamp(1.5rem, 4vh, 3rem); /* haut : place pour le menu */
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+  /* Halos de couleur en fond : jaune en haut à droite, vert en bas à gauche */
+  background:
+    radial-gradient(55% 55% at 88% 12%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
+    radial-gradient(50% 55% at 8% 92%, color-mix(in srgb, var(--formation) 12%, transparent), transparent 70%),
+    var(--bg);
+}
+
+.journey-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: 0 var(--pad);
+  margin-bottom: clamp(0.5rem, 2vh, 1.5rem);
+}
+
+.journey-head .eyebrow { margin-bottom: 0.6rem; }
+
+.journey-hint,
+.today span {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.journey-hint { color: var(--text-muted); }
+
+.legend-formation { color: var(--formation); }
+.legend-experience { color: var(--accent-ink); }
+
+.journey-viewport {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  contain: layout style paint;
+}
+
+.journey-track {
+  --lane-h: calc(var(--card-h, 7rem) + 1.6rem); /* hauteur d'une ligne : carte + place de l'icône */
+  --year-room: 1.6rem; /* place en plus au-dessus de l'axe : l'année en cours est écrite en grand */
+  --axis-top: calc(var(--up) * var(--lane-h) + var(--year-room));
+  position: relative;
+  flex-shrink: 0;
+  width: calc(var(--pad) + var(--span) * var(--yw) + 45vw); /* la fin peut venir au milieu de l'écran */
+  height: calc((var(--up) + var(--down)) * var(--lane-h) + var(--axis-h) + var(--year-room));
+  will-change: transform;
+}
+
+/* Tout ce qui est placé sur le temps */
+.axis-year,
+.mark,
+.thread,
+.today { position: absolute; left: calc(var(--pad) + var(--x) * var(--yw)); }
+
+/* ───────── L'axe ───────── */
+.axis {
+  position: absolute;
+  inset: var(--axis-top) 0 auto;
+  height: var(--axis-h);
+}
+
+.axis-line {
+  position: absolute;
+  left: var(--pad);
+  top: calc(50% - 2.5px);
+  width: calc(var(--span) * var(--yw));
+  height: 5px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--formation) 14%, transparent);
+  overflow: hidden;
+}
+
+.axis-fill { /* se remplit au scroll */
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, var(--formation), var(--accent-ink) 65%, var(--accent));
+  transform-origin: left;
+  will-change: transform;
+}
+
+.axis-year {
+  bottom: calc(50% + 0.6rem);
+  padding-bottom: 0.4rem;
+  border-left: 2px solid currentColor; /* graduation */
+  padding-left: 0.4rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.5vw, 1.5rem);
+  line-height: 1;
+  color: color-mix(in srgb, var(--text) 38%, transparent);
+}
+
+/* L'année en cours : en grand et en noir, on voit tout de suite où on en est */
+.axis-year.is-now {
+  font-size: clamp(2rem, 3vw, 3rem);
+  color: var(--text);
+}
+
+/* Jalons (sans date de fin) : losange sur l'axe, nom en dessous */
+.marks { list-style: none; }
+
+.mark {
+  --c: var(--formation);
+  top: calc(50% + 1rem);
+  translate: -50% 0;
+  max-width: calc(0.42 * var(--yw));
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--c);
+}
+
+.mark--experience,
+.mark--futur { --c: var(--accent-ink); }
+
+.mark::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 0.45rem);
+  top: -1.45rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  rotate: 45deg;
+  background: var(--c);
+}
+
+/* Repère « Aujourd'hui » : pointillé sur toute la hauteur, étiquette sous l'axe */
+.today {
+  top: 0;
+  bottom: 0;
+  border-left: 1.5px dashed color-mix(in srgb, var(--accent-ink) 55%, transparent);
+  pointer-events: none;
+}
+
+.today span {
+  position: absolute;
+  top: calc(var(--axis-top) + var(--axis-h) / 2 + 0.75rem);
+  translate: -50% 0;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* ───────── Cartes (aussi larges que leur durée) ───────── */
+.threads { list-style: none; }
+
+.thread {
+  --c: var(--accent-ink);
+  --tint: var(--tint-experience);
+  --icon-bg: var(--accent);
+  --icon-fg: var(--text);
+  z-index: 1;
+}
+
+.thread--formation {
+  --c: var(--formation);
+  --tint: var(--tint-formation);
+  --icon-bg: var(--formation);
+  --icon-fg: #fff;
+}
+
+/* Une ligne de cartes de chaque côté de l'axe ; la 1re ligne est la plus proche de l'axe */
+.thread.is-down { top: calc(var(--axis-top) + var(--axis-h) + var(--lane) * var(--lane-h) + 0.9rem); }
+.thread.is-up { bottom: calc(100% - var(--axis-top) + var(--lane) * var(--lane-h) + 0.9rem + var(--year-room)); }
+
+/* Pointillé du début de la carte jusqu'à l'axe */
+.thread::before {
+  content: '';
+  position: absolute;
+  left: -0.75px;
+  height: calc(var(--lane) * var(--lane-h) + var(--axis-h) / 2 + 0.9rem);
+  border-left: 1.5px dashed var(--c);
+  opacity: 0.55;
+}
+
+.thread.is-down::before { bottom: 100%; }
+.thread.is-up::before { top: 100%; height: calc(var(--lane) * var(--lane-h) + var(--axis-h) / 2 + 0.9rem + var(--year-room)); }
+
+/* La carte : de la date de début à la date de fin. Partie vécue pleine, partie à venir hachurée. */
+.thread-card {
+  --card-bg: var(--tint);
+  --stripe: color-mix(in srgb, var(--c) 12%, transparent);
+  --done: calc(var(--past) * var(--yw));
+  position: relative;
+  width: calc(var(--w) * var(--yw));
+  padding: 0.7rem 1rem 0.75rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+  border-radius: 0.9rem;
+  background-image:
+    linear-gradient(to right, var(--card-bg) var(--done), transparent var(--done)),
+    linear-gradient(-45deg, var(--stripe) 25%, transparent 25%, transparent 50%, var(--stripe) 50%, var(--stripe) 75%, transparent 75%, transparent);
+  background-size: 100% 100%, 16px 16px;
+  box-shadow:
+    inset 4px 0 0 var(--c), /* liseré de couleur au début */
+    0 6px 16px color-mix(in srgb, var(--c) 12%, transparent);
+  contain: layout style;
+}
+
+.thread--done .thread-card {
+  background: var(--card-bg);
+}
+
+.thread--future .thread-card {
+  background-image: linear-gradient(-45deg, var(--stripe) 25%, transparent 25%, transparent 50%, var(--stripe) 50%, var(--stripe) 75%, transparent 75%, transparent);
+  background-size: 16px 16px;
+}
+
+/* Icône du type (toque, mallette, étoile) au coin de départ, côté axe */
+.thread-icon {
+  position: absolute;
+  left: -0.8rem;
+  z-index: 1;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0.3rem;
+  border-radius: 50%;
+  background: var(--icon-bg);
+  color: var(--icon-fg);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+.thread.is-down .thread-icon { top: -0.8rem; }
+.thread.is-up .thread-icon { bottom: -0.8rem; }
+
+.thread--futur .thread-icon {
+  background: var(--bg);
+  border: 1.5px dashed var(--c);
+  color: var(--c);
+}
+
+/* Le texte : largeur d'une carte normale ; sur une longue carte, il suit le scroll (timeline.js) */
+.thread-body {
+  width: min(100%, 0.92 * var(--yw));
+}
+
+/* En-tête de la carte : dates en grand à gauche, pastilles à droite */
+.thread-meta {
+  display: flex;
+  flex-wrap: wrap; /* carte courte : les pastilles passent à la ligne */
+  align-items: center;
+  gap: 0.3rem 0.4rem;
+  margin-bottom: 0.35rem;
+  white-space: nowrap;
+}
+
+.thread-dates {
+  margin-right: auto;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.5vw, 1.45rem);
+  line-height: 1;
+  color: var(--c);
+}
+
+.thread-dates small {
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.thread-type,
+.thread-now {
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.thread-type {
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  color: var(--c);
+}
+
+.thread-now {
+  background: var(--c);
+  color: #fff;
+}
+
+.thread-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.1rem, 1.45vw, 1.38rem);
+  line-height: 1.1;
+}
+
+.thread-place {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.thread-text {
+  margin-top: 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 300;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* À venir : carte en pointillés */
+.thread--futur .thread-card {
+  --card-bg: color-mix(in srgb, var(--accent) 10%, #fff);
+  box-shadow: none;
+  border: 1.5px dashed color-mix(in srgb, var(--accent-ink) 50%, transparent);
+}
+
+/* Animations réduites : pas d'épinglage, défilement horizontal à la main */
+.journey.is-static { height: auto; }
+.journey.is-static .journey-viewport { overflow-x: auto; padding-bottom: 1rem; }
+
+/* Écrans pas assez hauts pour les descriptions */
+@media (max-height: 1000px), (max-width: 800px) {
+  .thread-text { display: none; }
+}
+
+/* Écrans peu hauts (portables) : tout un peu plus serré */
+@media (max-height: 820px) {
+  .journey { --axis-h: 4.9rem; padding-top: 4.25rem; padding-bottom: 1rem; }
+  .journey .section-title { font-size: clamp(2.4rem, 7vh, 3.6rem); }
+  .thread-place { display: none; }
+  .thread-card { padding-block: 0.5rem; }
+}
+
+@media (max-width: 800px) {
+  .journey { --yw: 78vw; --axis-h: 3.6rem; }
+}
+
+/* Hors de l'écran (effects/offscreen.js) : frise masquée, son calque disparaît */
+.journey.is-offscreen .journey-viewport { visibility: hidden; }

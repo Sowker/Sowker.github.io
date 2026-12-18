@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 800" role="img" aria-labelledby="title desc">
+  <title id="title">LogiGame game logic and finite state machine</title>
+  <desc id="desc">The finite state machine selects an LED using the ALU and LFSR, waits for the matching button within a time limit, then records reaction time or handles an error.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 11 6 1 11" fill="none" stroke="#554b42" stroke-width="2"/>
+    </marker>
+    <marker id="success-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 11 6 1 11" fill="none" stroke="#347658" stroke-width="2"/>
+    </marker>
+    <marker id="error-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 11 6 1 11" fill="none" stroke="#bd573f" stroke-width="2"/>
+    </marker>
+    <style>
+      text { font-family: Inter, Arial, sans-serif; fill: #28211d; }
+      .eyebrow { font-size: 19px; font-weight: 700; letter-spacing: 3px; fill: #bd573f; }
+      .title { font-size: 42px; font-weight: 700; }
+      .subtitle { font-size: 20px; fill: #71655c; }
+      .step { font-size: 16px; font-weight: 700; letter-spacing: 2px; fill: #bd573f; }
+      .state { font-size: 25px; font-weight: 700; }
+      .detail { font-size: 18px; fill: #71655c; }
+      .edge { font-size: 15px; font-weight: 700; fill: #71655c; }
+      .outcome { font-size: 21px; font-weight: 700; }
+      .footer { font-size: 18px; font-weight: 600; fill: #50463e; }
+    </style>
+  </defs>
+  <rect width="1600" height="800" rx="30" fill="#f8f3ec"/>
+  <text x="64" y="58" class="eyebrow">VHDL · FPGA · LOGIGAME</text>
+  <text x="64" y="110" class="title">Game logic and finite state machine</text>
+  <text x="64" y="148" class="subtitle">The FSM coordinates the random target, player input and reaction-time measurement.</text>
+
+  <g fill="#fffdf9" stroke="#ddd1c4" stroke-width="2">
+    <rect x="60" y="200" width="240" height="180" rx="22"/>
+    <rect x="350" y="200" width="240" height="180" rx="22"/>
+    <rect x="640" y="200" width="240" height="180" rx="22"/>
+    <rect x="930" y="200" width="240" height="180" rx="22"/>
+    <rect x="1220" y="200" width="240" height="180" rx="22"/>
+  </g>
+  <g>
+    <text x="84" y="237" class="step">STATE 01</text>
+    <text x="180" y="286" text-anchor="middle" class="state">READY / RESET</text>
+    <text x="180" y="326" text-anchor="middle" class="detail">Initialize the game</text>
+
+    <text x="374" y="237" class="step">STATE 02</text>
+    <text x="470" y="286" text-anchor="middle" class="state">PICK LED</text>
+    <text x="470" y="326" text-anchor="middle" class="detail">ALU + LFSR randomizer</text>
+
+    <text x="664" y="237" class="step">STATE 03</text>
+    <text x="760" y="286" text-anchor="middle" class="state">SHOW TARGET</text>
+    <text x="760" y="326" text-anchor="middle" class="detail">Light LED · start timer</text>
+
+    <text x="954" y="237" class="step">STATE 04</text>
+    <text x="1050" y="286" text-anchor="middle" class="state">WAIT FOR BUTTON</text>
+    <text x="1050" y="326" text-anchor="middle" class="detail">Measure reaction time</text>
+
+    <text x="1244" y="237" class="step">STATE 05</text>
+    <text x="1340" y="282" text-anchor="middle" class="state">CHECK INPUT</text>
+    <text x="1340" y="319" text-anchor="middle" class="detail">Correct button before</text>
+    <text x="1340" y="344" text-anchor="middle" class="detail">the time limit?</text>
+  </g>
+
+  <g fill="none" stroke="#554b42" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M300 290h42"/>
+    <path d="M590 290h42"/>
+    <path d="M880 290h42"/>
+    <path d="M1170 290h42"/>
+  </g>
+  <text x="306" y="267" class="edge">START</text>
+  <text x="899" y="267" class="edge">TIMER RUNNING</text>
+
+  <path d="M1340 380v55H905v45" fill="none" stroke="#347658" stroke-width="3" marker-end="url(#success-arrow)"/>
+  <path d="M1340 380v100" fill="none" stroke="#bd573f" stroke-width="3" marker-end="url(#error-arrow)"/>
+  <text x="925" y="426" class="edge" fill="#347658">YES · MATCH</text>
+  <text x="1370" y="426" class="edge" fill="#bd573f">NO / TIMEOUT</text>
+  <rect x="730" y="490" width="350" height="112" rx="20" fill="#e8f1e9" stroke="#8eb39a" stroke-width="2"/>
+  <text x="905" y="532" text-anchor="middle" class="outcome" fill="#285f43">CORRECT RESPONSE</text>
+  <text x="905" y="565" text-anchor="middle" class="detail">Stop timer · keep reaction time</text>
+  <rect x="1150" y="490" width="380" height="112" rx="20" fill="#f7e8e2" stroke="#d7a091" stroke-width="2"/>
+  <text x="1340" y="532" text-anchor="middle" class="outcome" fill="#a74431">ERROR / TIME EXPIRED</text>
+  <text x="1340" y="565" text-anchor="middle" class="detail">Handle error and end the round</text>
+
+  <rect x="60" y="665" width="1470" height="76" rx="18" fill="#eee7de"/>
+  <text x="90" y="711" class="footer">ALU + LFSR: pseudo-random target</text>
+  <text x="480" y="711" class="footer">Timer: time window and reaction time</text>
+  <text x="925" y="711" class="footer">FSM: transitions · LEDs / PMOD: player feedback</text>
+</svg>

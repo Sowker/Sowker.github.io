@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 800" role="img" aria-labelledby="title desc">
+  <title id="title">LogiGame : logique et machine à états</title>
+  <desc id="desc">La machine à états choisit une LED avec l'ALU et le LFSR, attend la bonne touche sous contrainte de temps, puis mesure la réaction ou traite l'erreur.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 11 6 1 11" fill="none" stroke="#554b42" stroke-width="2"/>
+    </marker>
+    <marker id="success-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 11 6 1 11" fill="none" stroke="#347658" stroke-width="2"/>
+    </marker>
+    <marker id="error-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1 11 6 1 11" fill="none" stroke="#bd573f" stroke-width="2"/>
+    </marker>
+    <style>
+      text { font-family: Inter, Arial, sans-serif; fill: #28211d; }
+      .eyebrow { font-size: 19px; font-weight: 700; letter-spacing: 3px; fill: #bd573f; }
+      .title { font-size: 42px; font-weight: 700; }
+      .subtitle { font-size: 20px; fill: #71655c; }
+      .step { font-size: 16px; font-weight: 700; letter-spacing: 2px; fill: #bd573f; }
+      .state { font-size: 25px; font-weight: 700; }
+      .detail { font-size: 18px; fill: #71655c; }
+      .edge { font-size: 15px; font-weight: 700; fill: #71655c; }
+      .outcome { font-size: 21px; font-weight: 700; }
+      .footer { font-size: 18px; font-weight: 600; fill: #50463e; }
+    </style>
+  </defs>
+  <rect width="1600" height="800" rx="30" fill="#f8f3ec"/>
+  <text x="64" y="58" class="eyebrow">VHDL · FPGA · LOGIGAME</text>
+  <text x="64" y="110" class="title">Logique du jeu et machine à états</text>
+  <text x="64" y="148" class="subtitle">La FSM orchestre la cible aléatoire, la réponse du joueur et la mesure du temps.</text>
+
+  <g fill="#fffdf9" stroke="#ddd1c4" stroke-width="2">
+    <rect x="60" y="200" width="240" height="180" rx="22"/>
+    <rect x="350" y="200" width="240" height="180" rx="22"/>
+    <rect x="640" y="200" width="240" height="180" rx="22"/>
+    <rect x="930" y="200" width="240" height="180" rx="22"/>
+    <rect x="1220" y="200" width="240" height="180" rx="22"/>
+  </g>
+  <g>
+    <text x="84" y="237" class="step">ÉTAT 01</text>
+    <text x="180" y="286" text-anchor="middle" class="state">PRÊT / RESET</text>
+    <text x="180" y="326" text-anchor="middle" class="detail">Initialiser le jeu</text>
+
+    <text x="374" y="237" class="step">ÉTAT 02</text>
+    <text x="470" y="286" text-anchor="middle" class="state">CHOISIR LED</text>
+    <text x="470" y="326" text-anchor="middle" class="detail">ALU + LFSR aléatoires</text>
+
+    <text x="664" y="237" class="step">ÉTAT 03</text>
+    <text x="760" y="286" text-anchor="middle" class="state">AFFICHER CIBLE</text>
+    <text x="760" y="326" text-anchor="middle" class="detail">Allumer LED · lancer timer</text>
+
+    <text x="954" y="237" class="step">ÉTAT 04</text>
+    <text x="1050" y="286" text-anchor="middle" class="state">ATTENDRE BOUTON</text>
+    <text x="1050" y="326" text-anchor="middle" class="detail">Mesurer la réaction</text>
+
+    <text x="1244" y="237" class="step">ÉTAT 05</text>
+    <text x="1340" y="282" text-anchor="middle" class="state">VALIDER</text>
+    <text x="1340" y="319" text-anchor="middle" class="detail">Bonne touche avant</text>
+    <text x="1340" y="344" text-anchor="middle" class="detail">la fin du délai ?</text>
+  </g>
+
+  <g fill="none" stroke="#554b42" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M300 290h42"/>
+    <path d="M590 290h42"/>
+    <path d="M880 290h42"/>
+    <path d="M1170 290h42"/>
+  </g>
+  <text x="306" y="267" class="edge">DÉPART</text>
+  <text x="899" y="267" class="edge">TIMER ACTIF</text>
+
+  <path d="M1340 380v55H905v45" fill="none" stroke="#347658" stroke-width="3" marker-end="url(#success-arrow)"/>
+  <path d="M1340 380v100" fill="none" stroke="#bd573f" stroke-width="3" marker-end="url(#error-arrow)"/>
+  <text x="925" y="426" class="edge" fill="#347658">OUI · BONNE TOUCHE</text>
+  <text x="1370" y="426" class="edge" fill="#bd573f">NON / TIMEOUT</text>
+  <rect x="730" y="490" width="350" height="112" rx="20" fill="#e8f1e9" stroke="#8eb39a" stroke-width="2"/>
+  <text x="905" y="532" text-anchor="middle" class="outcome" fill="#285f43">BONNE RÉPONSE</text>
+  <text x="905" y="565" text-anchor="middle" class="detail">Arrêter le timer · garder le temps</text>
+  <rect x="1150" y="490" width="380" height="112" rx="20" fill="#f7e8e2" stroke="#d7a091" stroke-width="2"/>
+  <text x="1340" y="532" text-anchor="middle" class="outcome" fill="#a74431">ERREUR / DÉLAI ÉCOULÉ</text>
+  <text x="1340" y="565" text-anchor="middle" class="detail">Gérer l'erreur et la fin de manche</text>
+
+  <rect x="60" y="665" width="1470" height="76" rx="18" fill="#eee7de"/>
+  <text x="90" y="711" class="footer">ALU + LFSR : cible pseudo-aléatoire</text>
+  <text x="480" y="711" class="footer">Timer : fenêtre et temps de réaction</text>
+  <text x="925" y="711" class="footer">FSM : transitions · LEDs / PMOD : retour joueur</text>
+</svg>

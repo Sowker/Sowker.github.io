@@ -1,0 +1,138 @@
+.hero {
+  height: 100vh;
+  height: 100svh; /* mobile : ignore la barre d'adresse */
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* nom centré verticalement */
+}
+
+/* Nom : REMI en grotesque étroite, « Pyt » en script qui vient chevaucher la fin de REMI,
+   un peu remonté, comme une signature posée sur le mot (cf. duo « script + sans »).
+   font-size du bloc calculé en JS (hero-name.js) ; les mots sont dimensionnés en em. */
+.hero-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  width: 100%;
+  font-weight: 400;
+  line-height: 0.8;
+  color: var(--text);
+  user-select: none;
+}
+
+.hero-word {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+/* Entrée après l'écran de chargement (loader.js retire `is-loading` de <html>) :
+   REMI, puis Pyt, puis le sous-titre montent en place. `translate` (et non transform)
+   ne gêne ni la mesure du nom en JS, ni le placement de Pyt. */
+.hero-word,
+.hero-tagline {
+  transition: opacity 0.9s ease, translate 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: 0.35s;
+}
+.hero-word--last { transition-delay: 0.5s; }
+.hero-tagline { transition-delay: 0.65s; }
+
+.is-loading .hero-word { opacity: 0; translate: 0 0.25em; }
+.is-loading .hero-tagline { opacity: 0; translate: 0 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-word,
+  .hero-tagline { transition: none; }
+}
+
+.hero-word--first {
+  color: var(--hero-first);
+  font-family: 'Bebas Neue', 'Arial Narrow', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+}
+
+/* Pyt : script fine à boucles, en accent, par-dessus REMI.
+   - margin-left négatif : le P démarre sur le M/I de REMI
+   - top négatif : la ligne de base de Pyt est remontée dans le bas des capitales
+   Pas de flex ici : les lettres restent « inline » pour garder les liaisons de la police. */
+.hero-word--last {
+  display: inline-block;
+  position: relative;
+  z-index: 1;
+  font-family: 'Pinyon Script', cursive;
+  font-size: 0.74em;
+  color: var(--hero-last);
+  margin-left: -0.42em;
+  top: -0.2em;
+  /* La script penche : la fin du t déborde de la boîte du mot. Ce padding l'inclut dans
+     la largeur mesurée en JS, sinon le nom sort de l'écran à droite. */
+  padding-right: 0.32em;
+}
+
+.hero-word--last .hero-letter { display: inline; }
+
+.hero-letter {
+  display: inline-block;
+  transition: color 0.25s ease;
+  cursor: default;
+}
+
+.hero-letter:hover {
+  color: var(--hover-color);
+  transition-duration: 0.08s;
+}
+
+/* Sous-titre sous le nom : petites capitales espacées, aligné sur le début de REMI */
+.hero-tagline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.9em;
+  row-gap: 0.4em;
+  margin-top: clamp(1.25rem, 3vw, 2.5rem);
+  font-size: clamp(0.72rem, 1.05vw, 1.05rem);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.hero-tagline-accent {
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+.hero-tagline-sep {
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+.hero-tagline sup {
+  font-size: 0.65em;
+  letter-spacing: 0;
+}
+
+/* Version « même largeur que le nom » : une ligne, taille calculée en JS (hero-name.js),
+   les infos réparties de bord à bord sous REMI PYT */
+.hero-tagline.is-fitted {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  white-space: nowrap;
+  margin-inline: auto;
+}
+
+.hero-tagline.is-fitted .hero-tagline-sep { display: inline; }
+
+/* Compense l'espacement après la dernière lettre : « 2028 » tombe pile sous la fin de « Pyt » */
+.hero-tagline.is-fitted > :last-child { margin-right: -0.16em; }
+
+/* Mobile : une info par ligne, sans les séparateurs */
+@media (max-width: 600px) {
+  .hero-tagline:not(.is-fitted) {
+    flex-direction: column;
+    row-gap: 0.35em;
+  }
+  .hero-tagline:not(.is-fitted) .hero-tagline-sep { display: none; }
+}
